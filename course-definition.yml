@@ -1,0 +1,115 @@
+slug: "tokenizer-pilot"
+name: "Build your own Tokenizer"
+short_name: "Tokenizer"
+release_status: "alpha"
+
+description_md: |-
+  Language models don't read text. They read token ids, numbers that each stand for a piece of text, and a tokenizer turns text into those ids and back. tiktoken is the tokenizer OpenAI's models use.
+
+  In this challenge, you'll build your own tiktoken that reads real vocabulary files.
+
+  Your tokenizer will encode text to the same ids that GPT-2 and GPT-4 see, so `hello world` becomes `15339 1917` for GPT-4. Along the way, you'll learn about byte-pair encoding, UTF-8, pre-tokenization regexes, special tokens and more.
+
+short_description_md: |-
+  Learn about byte-pair encoding, UTF-8, special tokens and more
+
+completion_percentage: 5
+
+languages:
+  - slug: "python"
+    release_status: "alpha"
+  - slug: "go"
+    release_status: "alpha"
+
+marketing:
+  difficulty: hard
+  sample_extension_idea_title: "Training"
+  sample_extension_idea_description: "A tokenizer that learns its own vocabulary from text and writes it as a .tiktoken file"
+  frequently_asked_questions:
+    - question_markdown: "What exactly will I build?"
+      answer_markdown: |-
+        You'll build a command-line version of tiktoken, OpenAI's tokenizer. It reads real `.tiktoken` vocabulary files, decodes token ids back to text, and encodes text to token ids with byte-pair encoding.
+
+        By the end of the base stages, it encodes text with GPT-2's `r50k_base` and GPT-4's `cl100k_base` encodings, handles special tokens like `<|endoftext|>`, and gives the same ids as tiktoken.
+
+        As you progress, you'll implement advanced features like:
+
+        - Training a vocabulary from text and writing it out as a `.tiktoken` file
+        - More encodings, such as GPT-4o's `o200k_base`
+        - Loading GPT-2's original `vocab.bpe` and `encoder.json` files
+        - Token offsets, which report where each token starts in the text
+
+        At the end, you'll have a GitHub repo to show off.
+    - question_markdown: "What exactly will I learn?"
+      answer_markdown: |-
+        In the first 10 stages, you'll learn:
+
+        - How tiktoken stores a vocabulary, and why its tokens are bytes rather than text
+        - How UTF-8 stores characters, and how to decode bytes that cut a character in half
+        - How byte-pair encoding merges bytes into tokens
+        - How regex split patterns break text into pieces, and how GPT-2's and GPT-4's differ
+        - How special tokens work, and why tiktoken rejects them by default
+
+        As your code gets complex, you'll be forced to structure and refactor it, to avoid regressions and to make adding new features easier.
+    - question_markdown: "Why should I build such a project?"
+      answer_markdown: |-
+        Every prompt you send to a language model goes through a tokenizer first, and token counts set its context limits and API prices. Building one explains behaviours that otherwise look strange:
+
+        - To GPT-4, `hello world` is two tokens, `15339 1917`, and the space belongs to the second one.
+        - GPT-4 reads `1234567` as three tokens: `123`, `456` and `7`.
+        - A single token can hold half a character, so decoding a model's output partway through can give `�`.
+        - If a user types `<|endoftext|>`, tiktoken refuses to encode it by default, which guards against prompt injection.
+
+        When you're done, you'll understand the first and last step of every request to a GPT model.
+    - question_markdown: "What are the prerequisites for this challenge?"
+      answer_markdown: |-
+        You should be comfortable writing code in any one language and using Git. No prior experience with tokenizers or language models is required.
+
+        Most learners pick up the required concepts (UTF-8, byte-pair encoding and regular expressions) as they go.
+
+        What matters most is curiosity and persistence. You'll develop intuition by exploring, debugging, and discovering solutions yourself.
+
+        While we will make it extremely simple to get started, don't expect this to be a follow-along tutorial.
+  testimonials: []
+
+stages:
+  - slug: "ri8"
+    name: "Load a vocabulary"
+    difficulty: very_easy
+    marketing_md: "In this stage, you'll read a tiktoken vocabulary file and print its `n_vocab`."
+  - slug: "ze2"
+    name: "Decode a single token"
+    difficulty: easy
+    marketing_md: "In this stage, you'll add support for the `decode_single_token_bytes` command, which prints the bytes of one token."
+  - slug: "mf7"
+    name: "Decode tokens to text"
+    difficulty: easy
+    marketing_md: "In this stage, you'll add support for the `decode` command, which turns a list of token ids back into text."
+  - slug: "nt6"
+    name: "Decode broken UTF-8"
+    difficulty: medium
+    marketing_md: "In this stage, you'll handle broken UTF-8 in `decode` by replacing it with `�`, the way tiktoken does."
+  - slug: "nx5"
+    name: "Encode a single token"
+    difficulty: easy
+    marketing_md: "In this stage, you'll add support for the `encode_single_token` command, which turns one token's text into its id."
+  - slug: "vg4"
+    name: "Merge bytes with BPE"
+    difficulty: medium
+    marketing_md: "In this stage, you'll implement byte-pair encoding, the merge loop at the heart of every tiktoken encoding."
+  - slug: "yw5"
+    name: "Split text like GPT-2"
+    difficulty: medium
+    marketing_md: "In this stage, you'll add support for the `encode_ordinary` command and encode text the way GPT-2 does."
+  - slug: "oe1"
+    name: "Split text like GPT-4"
+    difficulty: hard
+    marketing_md: "In this stage, you'll add the `cl100k_base` encoding and encode text the way GPT-4 does."
+  - slug: "cu2"
+    name: "Encode special tokens"
+    difficulty: medium
+    marketing_md: "In this stage, you'll add support for the `encode` command and special tokens such as `<|endoftext|>`."
+  - slug: "ez9"
+    name: "Reject disallowed special tokens"
+    difficulty: medium
+    marketing_md: "In this stage, you'll add tiktoken's check that makes `encode` refuse disallowed special token text."

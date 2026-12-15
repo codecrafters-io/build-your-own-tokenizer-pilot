@@ -1,0 +1,16 @@
+hints:
+  - title_markdown: "Where do the special token ids come from?"
+    body_markdown: |-
+      They aren't in the `.tiktoken` file. Write them into your program as a dict for each encoding, the way tiktoken's [`openai_public.py`](https://github.com/openai/tiktoken/blob/main/tiktoken_ext/openai_public.py) does. For example, `cl100k_base` maps `<|endoftext|>` to `100257`.
+  - title_markdown: "How do I find the special tokens in the text?"
+    body_markdown: |-
+      Build a pattern that matches any allowed special token, with each one escaped by [`regex.escape()`](https://docs.python.org/3/library/re.html#re.escape), since `|` is special in a regex:
+
+      ```python
+      "|".join(regex.escape(t) for t in allowed_special)
+      ```
+
+      Then loop over `regex.finditer()` and use each match's `start()` and `end()`.
+  - title_markdown: "How do I encode the text around the special tokens?"
+    body_markdown: |-
+      Run your `encode_ordinary` code on the text before each match, add the special token's id, and move on from the match's end. Encode whatever text is left after the last match too.

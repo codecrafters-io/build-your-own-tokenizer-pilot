@@ -1,0 +1,17 @@
+hints:
+  - title_markdown: "How do I split a piece into single bytes?"
+    body_markdown: |-
+      Slice the `bytes` object one byte at a time. Indexing gives an `int`, but slicing gives `bytes`, which you can join and look up:
+
+      ```python
+      parts = [piece[i : i + 1] for i in range(len(piece))]
+      ```
+  - title_markdown: "How do I pick the pair to merge?"
+    body_markdown: |-
+      Loop over each adjacent pair `parts[i] + parts[i + 1]` and look it up with [`dict.get()`](https://docs.python.org/3/library/stdtypes.html#dict.get). Keep the lowest rank and its index. Only replace the best when a rank is strictly lower, so the leftmost pair wins a tie.
+  - title_markdown: "How do I merge the pair and know when to stop?"
+    body_markdown: |-
+      Replace the two parts with their joined bytes, for example with a slice assignment `parts[i : i + 2] = [parts[i] + parts[i + 1]]`. Repeat until no adjacent pair is in the vocabulary, then print the rank of each part.
+  - title_markdown: "Why is a piece that is itself a token split into several ids?"
+    body_markdown: |-
+      Check whether the whole piece is in the vocabulary before you start merging. tiktoken returns it as one token, even when no merges would build it.

@@ -1,0 +1,48 @@
+@@ -57,37 +57,47 @@
+ 		return errors.New("usage: ./your_program.sh <encoding> <command> [args...]")
+ 	}
+ 	name, command, args := args[0], args[1], args[2:]
+ 	ranks, err := loadRanks(name)
+ 	if err != nil {
+ 		return err
+ 	}
+ 	decoder := map[int]string{}
+ 	for token, rank := range ranks {
+ 		decoder[rank] = token
+ 	}
+
+ 	switch command {
+ 	case "n_vocab":
+ 		maxRank := -1
+ 		for _, rank := range ranks {
+ 			maxRank = max(maxRank, rank)
+ 		}
+ 		fmt.Println(maxRank + 1)
+ 	case "decode_single_token_bytes":
+ 		token, err := decodeToken(decoder, args[0])
+ 		if err != nil {
+ 			return err
+ 		}
+ 		os.Stdout.WriteString(token)
++	case "decode":
++		var data strings.Builder
++		for _, arg := range args {
++			token, err := decodeToken(decoder, arg)
++			if err != nil {
++				return err
++			}
++			data.WriteString(token)
++		}
++		os.Stdout.WriteString(data.String())
+ 	default:
+ 		return fmt.Errorf("unknown command: %s", command)
+ 	}
+ 	return nil
+ }
+
+ func main() {
+ 	if err := run(os.Args[1:]); err != nil {
+ 		fmt.Fprintln(os.Stderr, err)
+ 		os.Exit(1)
+ 	}
+ }

@@ -1,0 +1,15 @@
+hints:
+  - title_markdown: "How do I work out which special tokens are disallowed?"
+    body_markdown: |-
+      Start with no special tokens allowed and every special token disallowed. `--allowed_special=all` allows them all, and `--allowed_special=<token>` allows just that one. Then remove the allowed tokens from the disallowed set. `--disallowed_special=` with an empty value makes the disallowed set empty.
+  - title_markdown: "How do I report a disallowed special token?"
+    body_markdown: |-
+      Search the text for any disallowed special token. If you find one, print tiktoken's message to stderr and exit with a non-zero code. Python's `!r` formatting gives the quotes tiktoken uses:
+
+      ```python
+      print(f"Encountered text corresponding to disallowed special token {token!r}.", file=sys.stderr)
+      sys.exit(1)
+      ```
+  - title_markdown: "What happens to special token text when the check is off?"
+    body_markdown: |-
+      If a special token is neither allowed nor disallowed, it's ordinary text. Encode it with `encode_ordinary` like any other text.

@@ -1,0 +1,14 @@
+hints:
+  - title_markdown: "How do I join the bytes of several tokens?"
+    body_markdown: |-
+      Look up each id's bytes and join them with [`bytes.join()`](https://docs.python.org/3/library/stdtypes.html#bytes.join), using an empty separator:
+
+      ```python
+      data = b"".join(decoder[int(arg)] for arg in args)
+      ```
+  - title_markdown: "Why do I get a `UnicodeDecodeError`?"
+    body_markdown: |-
+      You're probably decoding each token on its own. A token like `b"\xc3"` holds only half of a character. Join all the bytes first, then call [`bytes.decode("utf-8")`](https://docs.python.org/3/library/stdtypes.html#bytes.decode) once on the result.
+  - title_markdown: "How do I write the text without a newline?"
+    body_markdown: |-
+      Encode the text back to UTF-8 and write it with [`sys.stdout.buffer.write()`](https://docs.python.org/3/library/sys.html#sys.stdout), as you did for a single token's bytes.

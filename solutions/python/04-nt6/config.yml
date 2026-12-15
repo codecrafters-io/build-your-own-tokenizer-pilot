@@ -1,0 +1,11 @@
+hints:
+  - title_markdown: "Do I need to write my own UTF-8 decoder in Python?"
+    body_markdown: |-
+      No. [`bytes.decode()`](https://docs.python.org/3/library/stdtypes.html#bytes.decode) takes an `errors` argument, and `errors="replace"` puts one `�` in place of each maximal subpart, just like tiktoken:
+
+      ```python
+      b"text\xe2\x82\xf0\x9f token".decode("utf-8", errors="replace")  # 'text�� token'
+      ```
+  - title_markdown: "Why does my output have the wrong bytes for `�`?"
+    body_markdown: |-
+      `�` is three bytes in UTF-8, `\xef\xbf\xbd`. Encode the decoded text with `.encode("utf-8")` before writing it with `sys.stdout.buffer.write()`. Don't write the original broken bytes.

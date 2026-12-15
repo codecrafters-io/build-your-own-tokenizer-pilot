@@ -1,0 +1,19 @@
+hints:
+  - title_markdown: "How do I split text with the GPT-2 pattern?"
+    body_markdown: |-
+      Use [`regex.findall()`](https://pypi.org/project/regex/) from the `regex` package, which the starter already depends on. It returns the pieces in order:
+
+      ```python
+      import regex
+
+      regex.findall(pattern, "dog. I'll pay 300!")
+      # ['dog', '.', ' I', "'ll", ' pay', ' 300', '!']
+      ```
+
+      Copy the pattern into a raw string (`r"""..."""`), so the backslashes stay as they are.
+  - title_markdown: "Why does Python's `re` module reject the pattern?"
+    body_markdown: |-
+      The built-in `re` module doesn't support `\p{L}` or `\p{N}`. Use the `regex` package instead.
+  - title_markdown: "How do I turn the pieces into ids?"
+    body_markdown: |-
+      Encode each piece with `.encode("utf-8")` and pass it to your BPE merge. Collect all the ids in one list, in order, and print them separated by spaces.

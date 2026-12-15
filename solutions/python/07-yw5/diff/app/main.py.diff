@@ -1,0 +1,78 @@
+@@ -1,61 +1,77 @@
+ import base64  # noqa: F401
+ import sys
+
++import regex
++
++# The split patterns from tiktoken's openai_public.py.
++PATTERNS = {
++    "r50k_base": r"""'(?:[sdmt]|ll|ve|re)| ?\p{L}++| ?\p{N}++| ?[^\s\p{L}\p{N}]++|\s++$|\s+(?!\S)|\s""",
++}
++
+
+ def load_ranks(name):
+     """Reads <name>.tiktoken: one `<base64 token> <rank>` pair per line."""
+     ranks = {}
+     with open(f"{name}.tiktoken", "rb") as f:
+         for line in f:
+             if not line.strip():
+                 continue
+             token, rank = line.split()
+             ranks[base64.b64decode(token)] = int(rank)
+     return ranks
+
+
+ def encode_single_piece(ranks, piece):
+     """Byte-pair merging, as tiktoken's _encode_single_piece does."""
+     if piece in ranks:
+         return [ranks[piece]]
+     parts = [piece[i : i + 1] for i in range(len(piece))]
+     while True:
+         best = None
+         for i in range(len(parts) - 1):
+             rank = ranks.get(parts[i] + parts[i + 1])
+             if rank is not None and (best is None or rank < best[0]):
+                 best = (rank, i)
+         if best is None:
+             break
+         i = best[1]
+         parts[i : i + 2] = [parts[i] + parts[i + 1]]
+     return [ranks[part] for part in parts]
+
+
++def encode_ordinary(ranks, name, text):
++    ids = []
++    for piece in regex.findall(PATTERNS[name], text):
++        ids.extend(encode_single_piece(ranks, piece.encode("utf-8")))
++    return ids
++
++
+ def print_ids(ids):
+     print(" ".join(str(i) for i in ids))
+
+
+ def main():
+     name, command, *args = sys.argv[1:]
+     ranks = load_ranks(name)
+     decoder = {rank: token for token, rank in ranks.items()}
+
+     if command == "n_vocab":
+         print_ids([max(ranks.values()) + 1])
+     elif command == "decode_single_token_bytes":
+         sys.stdout.buffer.write(decoder[int(args[0])])
+     elif command == "decode":
+         data = b"".join(decoder[int(arg)] for arg in args)
+         sys.stdout.buffer.write(data.decode("utf-8", errors="replace").encode("utf-8"))
+     elif command == "encode_single_token":
+         print_ids([ranks[args[0].encode("utf-8")]])
+     elif command == "_encode_single_piece":
+         print_ids(encode_single_piece(ranks, args[0].encode("utf-8")))
++    elif command == "encode_ordinary":
++        print_ids(encode_ordinary(ranks, name, args[0]))
+     else:
+         print(f"Unknown command: {command}", file=sys.stderr)
+         sys.exit(1)
+
+
+ if __name__ == "__main__":
+     main()

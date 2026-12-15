@@ -1,0 +1,22 @@
+hints:
+  - title_markdown: "How do I turn a line of the file into a token's bytes?"
+    body_markdown: |-
+      Split the line into its two fields and base64-decode the first with [`base64.b64decode()`](https://docs.python.org/3/library/base64.html#base64.b64decode). It returns a `bytes` object:
+
+      ```python
+      base64.b64decode("IHdvcmxk")  # b" world"
+      ```
+
+      The starter's `load_ranks` already does this and returns a dict from bytes to rank.
+  - title_markdown: "How do I find a token's bytes from its id?"
+    body_markdown: |-
+      Build the reverse dict, from rank to bytes, once you've loaded the ranks:
+
+      ```python
+      decoder = {rank: token for token, rank in ranks.items()}
+      ```
+
+      Convert the id argument with `int()` before looking it up.
+  - title_markdown: "Why does my output have an extra newline, or the wrong bytes?"
+    body_markdown: |-
+      `print()` turns its argument into text and adds a newline. Write the `bytes` object with [`sys.stdout.buffer.write()`](https://docs.python.org/3/library/sys.html#sys.stdout) instead, which writes it as it is.

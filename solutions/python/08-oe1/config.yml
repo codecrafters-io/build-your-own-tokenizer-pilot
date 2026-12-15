@@ -1,0 +1,10 @@
+hints:
+  - title_markdown: "How do I support two encodings?"
+    body_markdown: |-
+      Keep a dict from encoding name to split pattern, and look up the pattern with the name from the command line. The vocabulary file already comes from that name, and your BPE merge doesn't change.
+  - title_markdown: "Why don't my digits split into groups of three?"
+    body_markdown: |-
+      Make sure you're using the `cl100k_base` pattern, which has `\p{N}{1,3}+`, and not GPT-2's ` ?\p{N}++`. Copy it exactly from tiktoken's [`openai_public.py`](https://github.com/openai/tiktoken/blob/main/tiktoken_ext/openai_public.py).
+  - title_markdown: "Does the `regex` package support `(?i:...)` and `?+`?"
+    body_markdown: |-
+      Yes. The [`regex`](https://pypi.org/project/regex/) package supports scoped flags and possessive quantifiers, so `regex.findall()` works with the pattern as it is.

@@ -1,0 +1,14 @@
+hints:
+  - title_markdown: "How do I look up the id of some text?"
+    body_markdown: |-
+      The dict from `load_ranks` is keyed by bytes, so encode the argument with [`str.encode("utf-8")`](https://docs.python.org/3/library/stdtypes.html#str.encode) first:
+
+      ```python
+      ranks[args[0].encode("utf-8")]
+      ```
+  - title_markdown: "What should happen when the text isn't a token?"
+    body_markdown: |-
+      Your program must exit with a non-zero code and write something to stderr. Letting the `KeyError` go uncaught does both. You can also catch it, print a message with `print(..., file=sys.stderr)`, and call [`sys.exit(1)`](https://docs.python.org/3/library/sys.html#sys.exit).
+  - title_markdown: "Why does the token with a leading space fail?"
+    body_markdown: |-
+      Make sure you use the argument exactly as it arrives. Calling `.strip()` or splitting on spaces removes the space that's part of the token.
